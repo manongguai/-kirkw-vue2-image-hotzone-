@@ -1,0 +1,58 @@
+{
+  "name": "@kirkw/vue2-image-hotzone",
+  "version": "1.0.1",
+  "description": "A Vue 2 component for creating image hotzones with drag, resize and move support",
+  "main": "dist/vue2-image-hotzone.common.js",
+  "module": "dist/vue2-image-hotzone.esm.js",
+  "unpkg": "dist/vue2-image-hotzone.umd.js",
+  "jsdelivr": "dist/vue2-image-hotzone.umd.js",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+    "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "dev": "webpack serve --config webpack.config.js",
+    "build": "webpack --config webpack.config.js",
+    "build:prod": "webpack --config webpack.config.js --mode=production",
+    "prepublishOnly": "npm run build:prod"
+  },
+  "keywords": [
+    "vue",
+    "vue2",
+    "image",
+    "hotzone",
+    "hotspot",
+    "image-map",
+    "image-annotation",
+    "vue-component"
+  ],
+  "author": "Your Name <your.email@example.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/vue2-image-hotzone.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/vue2-image-hotzone/issues"
+  },
+  "homepage": "https://github.com/yourusername/vue2-image-hotzone#readme",
+  "peerDependencies": {
+    "vue": "^2.6.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/preset-env": "^7.29.7",
+    "babel-loader": "^8.4.1",
+    "css-loader": "^6.11.0",
+    "vue-loader": "^15.11.1",
+    "vue-template-compiler": "^2.7.16",
+    "webpack": "^5.108.3",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^4.15.2"
+  }
+}

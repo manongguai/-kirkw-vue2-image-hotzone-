@@ -1,0 +1,8 @@
+src/
+examples/
+node_modules/
+.git/
+.DS_Store
+*.log
+webpack.config.js
+.babelrc
