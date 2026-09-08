@@ -248,11 +248,10 @@
 </template>
 
 <script>
-
+import ImageHotzone from '@/index.js'
 export default {
   name: 'App',
-  components: {
-  },
+  components: { ImageHotzone },
   data() {
     return {
       imageUrl: 'https://picsum.photos/id/1015/800/500',

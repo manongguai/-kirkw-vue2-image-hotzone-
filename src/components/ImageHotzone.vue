@@ -754,72 +754,114 @@ export default {
     
     processDrag(e) {
       if (!this.dragData) return
-      
       const pos = this.getMousePos(e)
-      const dx = (pos.x - this.dragData.startMouse.x) / this.wrapperWidth * 100
-      const dy = (pos.y - this.dragData.startMouse.y) / this.wrapperHeight * 100
-      
+      const size = {
+        width: this.wrapperWidth,
+        height: this.wrapperHeight
+      }
       const zoneIndex = this.localZones.findIndex(z => z.id === this.dragData.zoneId)
       if (zoneIndex === -1) {
         this.unbindDragEvents()
         this.dragData = null
         return
       }
-      
-      let zone = { ...this.localZones[zoneIndex] }
       const start = this.dragData.startZone
       const minSize = this.mergedConfig.minSize || 2
-      
-      if (this.dragData.handle) {
-        const handle = this.dragData.handle
-        let { x, y, width, height } = start
-        
-        if (handle.includes('e')) width += dx
-        if (handle.includes('w')) { x += dx; width -= dx }
-        if (handle.includes('s')) height += dy
-        if (handle.includes('n')) { y += dy; height -= dy }
-        
-        if (width < minSize) {
-          if (handle.includes('w')) x = start.x + start.width - minSize
-          width = minSize
+      const handle = this.dragData.handle
+      let zone = { ...this.localZones[zoneIndex] }
+
+      if (handle) {
+        // -------- 缩放逻辑：像素空间操作四条边，防止左右/上下交叉反向 --------
+        const mousePxX = pos.x
+        const mousePxY = pos.y
+
+        // 起始热区 像素四边
+        const startPxLeft = (start.x / 100) * size.width
+        const startPxTop = (start.y / 100) * size.height
+        const startPxRight = startPxLeft + (start.width / 100) * size.width
+        const startPxBottom = startPxTop + (start.height / 100) * size.height
+
+        let pxL = startPxLeft
+        let pxT = startPxTop
+        let pxR = startPxRight
+        let pxB = startPxBottom
+
+        // 根据手柄修改对应边
+        if (handle.includes('w')) pxL = mousePxX
+        if (handle.includes('e')) pxR = mousePxX
+        if (handle.includes('n')) pxT = mousePxY
+        if (handle.includes('s')) pxB = mousePxY
+
+        const minPxW = (minSize / 100) * size.width
+        const minPxH = (minSize / 100) * size.height
+
+        // 防止左右交叉反向：宽度小于最小像素宽度时锁边
+        if (pxR - pxL < minPxW) {
+          if (handle.includes('w')) {
+            // 拖动左边，固定右边不动，左边向内推
+            pxL = pxR - minPxW
+          } else {
+            // 拖动右边，固定左边不动，右边向内收
+            pxR = pxL + minPxW
+          }
         }
-        if (height < minSize) {
-          if (handle.includes('n')) y = start.y + start.height - minSize
-          height = minSize
+
+        // 防止上下交叉反向：高度小于最小像素高度时锁边
+        if (pxB - pxT < minPxH) {
+          if (handle.includes('n')) {
+            // 拖动上边，固定底边不动
+            pxT = pxB - minPxH
+          } else {
+            // 拖动底边，固定顶边不动
+            pxB = pxT + minPxH
+          }
         }
-        
-        if (x < 0) { width += x; x = 0 }
-        if (y < 0) { height += y; y = 0 }
-        if (x + width > 100) width = 100 - x
-        if (y + height > 100) height = 100 - y
-        
-        zone = { ...zone, x, y, width, height }
-        
+
+        // 限制不能跑出容器
+        pxL = Math.max(0, Math.min(pxL, size.width))
+        pxR = Math.max(0, Math.min(pxR, size.width))
+        pxT = Math.max(0, Math.min(pxT, size.height))
+        pxB = Math.max(0, Math.min(pxB, size.height))
+
+        // 兜底最小像素宽高
+        const targetW = Math.max(pxR - pxL, minPxW)
+        const targetH = Math.max(pxB - pxT, minPxH)
+
+        // 转回百分比单位
+        zone.x = (pxL / size.width) * 100
+        zone.y = (pxT / size.height) * 100
+        zone.width = (targetW / size.width) * 100
+        zone.height = (targetH / size.height) * 100
+
+        // 整体边界二次兜底
+        zone.x = Math.max(0, Math.min(zone.x, 100 - zone.width))
+        zone.y = Math.max(0, Math.min(zone.y, 100 - zone.height))
+
         this.$emit('resizing', {
           zone: { ...zone },
           handle: handle,
           originalZone: { ...start }
         })
       } else {
+        // -------- 移动热区逻辑保持原有不变 --------
+        const dx = (pos.x - this.dragData.startMouse.x) / size.width * 100
+        const dy = (pos.y - this.dragData.startMouse.y) / size.height * 100
         let newX = start.x + dx
         let newY = start.y + dy
-        
         newX = Math.max(0, Math.min(newX, 100 - zone.width))
         newY = Math.max(0, Math.min(newY, 100 - zone.height))
-        
         zone.x = newX
         zone.y = newY
-        
         this.$emit('moving', {
           zone: { ...zone },
           originalZone: { ...start }
         })
       }
-      
+
       this.$set(this.localZones, zoneIndex, zone)
       this.$emit('zone-updated', { ...zone })
     },
-    
+
     onDragEnd() {
       if (this.rafId) {
         cancelAnimationFrame(this.rafId)

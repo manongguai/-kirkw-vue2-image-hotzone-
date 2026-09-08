@@ -1,6 +1,6 @@
 {
   "name": "@kirkw/vue2-image-hotzone",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A Vue 2 component for creating image hotzones with drag, resize and move support",
   "main": "dist/vue2-image-hotzone.common.js",
   "module": "dist/vue2-image-hotzone.esm.js",
@@ -11,12 +11,12 @@
     "src",
     "README.md"
   ],
-    "publishConfig": {
+  "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "dev": "webpack serve --config webpack.config.js",
+    "dev": "webpack serve --config webpack.dev.js",
     "build": "webpack --config webpack.config.js",
     "build:prod": "webpack --config webpack.config.js --mode=production",
     "prepublishOnly": "npm run build:prod"
@@ -49,6 +49,7 @@
     "@babel/preset-env": "^7.29.7",
     "babel-loader": "^8.4.1",
     "css-loader": "^6.11.0",
+    "html-webpack-plugin": "^5.6.8",
     "vue-loader": "^15.11.1",
     "vue-template-compiler": "^2.7.16",
     "webpack": "^5.108.3",
